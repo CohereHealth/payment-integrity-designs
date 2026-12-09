@@ -9,17 +9,17 @@
   .version-bar {
     position: fixed; top: 0; left: 0; right: 0; height: 28px; z-index: 1000;
     display: flex; align-items: center; gap: 2px; padding: 0 12px;
-    background: #FFFFFF; border-bottom: 1px solid #E6EBF1;
+    background: #2B3648;
     font: 500 11px/1 'Public Sans', sans-serif;
   }
   .version-bar button {
     appearance: none; border: 0; background: none; cursor: pointer;
-    padding: 6px 9px; color: #9AA1AB; border-radius: 4px;
+    padding: 6px 9px; color: #B8C2D1; border-radius: 4px;
     font: inherit;
   }
-  .version-bar button:hover { color: #48505C; }
-  .version-bar button[aria-selected="true"] { color: #027CA0; background: #E0F4FC; }
-  .version-bar button:focus-visible { outline: 2px solid #039EC3; outline-offset: 1px; }
+  .version-bar button:hover { color: #FFFFFF; background: #38455B; }
+  .version-bar button[aria-selected="true"] { color: #FFFFFF; background: rgba(255,255,255,.12); }
+  .version-bar button:focus-visible { outline: 2px solid #4FC3DC; outline-offset: 1px; }
   iframe { position: absolute; top: 28px; left: 0; width: 100%; height: calc(100% - 28px); border: 0; }
 </style>
 </head>
