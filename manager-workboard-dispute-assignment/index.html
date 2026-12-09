@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manager Workboard – Dispute Assignment</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #FAFAFB; }
+  .version-bar {
+    position: fixed; top: 0; left: 0; right: 0; height: 28px; z-index: 1000;
+    display: flex; align-items: center; gap: 2px; padding: 0 12px;
+    background: #FFFFFF; border-bottom: 1px solid #E6EBF1;
+    font: 500 11px/1 'Public Sans', sans-serif;
+  }
+  .version-bar button {
+    appearance: none; border: 0; background: none; cursor: pointer;
+    padding: 6px 9px; color: #9AA1AB; border-radius: 4px;
+    font: inherit;
+  }
+  .version-bar button:hover { color: #48505C; }
+  .version-bar button[aria-selected="true"] { color: #027CA0; background: #E0F4FC; }
+  .version-bar button:focus-visible { outline: 2px solid #039EC3; outline-offset: 1px; }
+  iframe { position: absolute; top: 28px; left: 0; width: 100%; height: calc(100% - 28px); border: 0; }
+</style>
+</head>
+<body>
+<nav class="version-bar" role="tablist" aria-label="Prototype version">
+  <button role="tab" data-version="v1.html" aria-selected="false">V1</button>
+  <button role="tab" data-version="v2.html" aria-selected="false">V2</button>
+  <button role="tab" data-version="v3.html" aria-selected="false">V3</button>
+  <button role="tab" data-version="designer.html" aria-selected="false">Designer enhanced</button>
+</nav>
+<iframe id="frame" title="Prototype"></iframe>
+<script>
+  (function () {
+    var tabs = document.querySelectorAll('[role="tab"]');
+    var frame = document.getElementById('frame');
+    function select(file) {
+      tabs.forEach(function (t) {
+        t.setAttribute('aria-selected', String(t.dataset.version === file));
+      });
+      frame.src = file;
+      try { localStorage.setItem('pi-dispute-version', file); } catch (e) {}
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () { select(t.dataset.version); });
+    });
+    var saved = null;
+    try { saved = localStorage.getItem('pi-dispute-version'); } catch (e) {}
+    var files = ['v1.html', 'v2.html', 'v3.html', 'designer.html'];
+    select(files.indexOf(saved) >= 0 ? saved : 'designer.html');
+  })();
+</script>
+</body>
+</html>
