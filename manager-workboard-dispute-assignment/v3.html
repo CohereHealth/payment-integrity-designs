@@ -450,7 +450,7 @@ table.wb th.sorted.asc .sort svg:first-child,table.wb th.sorted.desc .sort svg:l
     <div class="bp-sec-title">Selected audits <span class="ct" id="bp-mix"></span></div>
     <div class="bp-audits" id="bp-audits"></div>
     <div class="bp-rules" id="bp-rules"></div>
-    <div class="bp-sec-title">Choose an auditor</div>
+    <div class="bp-sec-title">Choose an auditor <span class="ct" id="bp-aud-ct"></span></div>
     <div class="bp-find">
       <input id="bp-find" type="search" autocomplete="off" placeholder="Search auditors by name" aria-label="Search auditors by name" oninput="single ? renderSingle() : renderBulk()">
       <div class="bp-find-hint">Backup auditors outside the core team only show up when you search their name.</div>
@@ -996,6 +996,7 @@ const blockedCard = (a, text) => `<div class="aud blocked" aria-disabled="true">
         <div class="aud-top"><span class="aud-name">${esc(a.name)}</span></div>
         <div class="aud-reason">${BLOCK_ICO}<span>${text}</span></div>
       </div></div>`;
+const setAudCount = () => { const n = document.querySelectorAll('#bp-auditors input[type=radio]:not([disabled])').length; document.getElementById('bp-aud-ct').textContent = `(${n})`; };
 const secTitle = (t, n) => `<div class="bp-sec-title" style="margin-top:18px">${t} <span class="ct">(${n})</span></div>`;
 const capWarn = (a, add) => workload(a).open + add > CAPACITY
   ? `<div class="capwarn">${WARN_ICO}<span>This takes ${esc(first(a))} to ${workload(a).open + add} open audits. The usual load is ${CAPACITY}, so turnaround times may slip.</span></div>` : '';
@@ -1025,6 +1026,7 @@ function renderSingle() {
     + backupSec(bk.map(({ a, b }) => b && b.code === 'skill' ? blockedCard(a, b.text)
         : audCard(a, { pick, onPick:'pickSingle', reason: BACKUP_NOTE + (b ? ` ${b.text}.` : ''), extra:1 })))
     + noMatch();
+  setAudCount();
   const sum = document.getElementById('bp-sum'), go = document.getElementById('bp-go');
   go.textContent = r.auditor ? 'Re-Assign' : 'Assign';
   if (!pick) { sum.classList.remove('show'); go.disabled = true; return; }
@@ -1085,6 +1087,7 @@ function renderBulk() {
     + (bkHit.length ? `<div class="aud-empty">${bkHit.map(x => esc(x.name)).join(', ')} can't take a bulk assignment. To use a backup auditor, assign one audit at a time with its own Assign button.</div>`
         : bq && !cands.length ? `<div class="aud-empty">No auditor matches “${esc(bq)}”.</div>` : '');
 
+  setAudCount();
   const sum = document.getElementById('bp-sum');
   const go = document.getElementById('bp-go');
   if (!plan || !plan.assign.length) { sum.classList.remove('show'); go.disabled = true; go.textContent = 'Assign'; return; }
