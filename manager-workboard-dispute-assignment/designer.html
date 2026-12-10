@@ -719,6 +719,9 @@ const COLS = {
   all: ['id','days','workType','level','status','assignedTo','drgCode','drgDesc','paid','query','action'],
 };
 COLS.my = COLS.all;
+const DRG_COLS = new Set(['drgCode','drgDesc']);
+const showsDrg = k => k === 'all' || k === 'ipdrg' || k === 'hba';
+const colsNow = () => state.tab === 'un' && !showsDrg(state.prog) ? COLS[state.tab].filter(c => !DRG_COLS.has(c)) : COLS[state.tab];
 const HEAD = { id:'Audit Record Locator', drgCode:'DRG Code', drgDesc:'DRG Description', program:'Program', workType:'Program', level:'Audit Level',
   status:'Status', paid:'Paid Amount', days:'Days Pending', auditId:'Audit ID', query:'Selection Query', patient:'Patient ID', assignedTo:'Assigned To', action:'Action' };
 const SORTABLE = new Set(['drgCode','workType','level','status','days','query']);
@@ -791,7 +794,7 @@ function renderQNote() {
 }
 
 function renderHead() {
-  const cols = COLS[state.tab];
+  const cols = colsNow();
   const ph = c => state.tab === 'un' ? HEAD[c] : 'Search...';
   const statuses = [...new Set(tabRows().map(r => r.status))];
   const filterCell = c => {
@@ -856,7 +859,7 @@ function renderBody() {
   const sig = JSON.stringify([state.tab, state.prog, state.f, document.getElementById('q').value]);
   if (sig !== lastSig) { lastSig = sig; state.shown = CHUNK; }
   const shownRows = rows.slice(0, state.shown || CHUNK);
-  const cols = COLS[state.tab];
+  const cols = colsNow();
   document.getElementById('tbody').innerHTML = shownRows.length
     ? shownRows.map(r => `<tr data-id="${r.id}" class="${state.sel.has(r.id)?'sel':''}">${cols.map(c => cell(c, r)).join('')}</tr>`).join('')
     : `<tr><td colspan="${cols.length}" style="height:120px;color:var(--text-3);text-align:center">No audits found</td></tr>`;
@@ -873,7 +876,7 @@ function renderBody() {
 function render() { renderProgBar(); renderHead(); renderBody(); }
 
 function applySticky() {
-  const cols = COLS[state.tab];
+  const cols = colsNow();
   const left = ['cb','id'].map(c => cols.indexOf(c)).filter(i => i >= 0);
   const right = cols.indexOf('action');
   document.querySelectorAll('table.wb tr').forEach(tr => {
@@ -899,7 +902,8 @@ function renderPager(total, shown) {
 function loadMore() { state.shown = (state.shown || CHUNK) + CHUNK; renderBody(); }
 const moreObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { moreObs.unobserve(e.target); loadMore(); } }), { rootMargin:'200px' });
 function goPage() { renderBody(); }
-function setProg(k) { state.prog = k; state.page = 1; state.sel.clear(); hideResult(); closeMenu(); renderProgBar(); renderBody(); }
+function resetFilters() { state.f = {}; state.sort = null; state.page = 1; document.getElementById('q').value = ''; renderHead(); }
+function setProg(k) { state.prog = k; state.page = 1; state.f = {}; state.sel.clear(); hideResult(); closeMenu(); renderProgBar(); renderHead(); renderBody(); }
 function renderProgBar() {
   const bar = document.getElementById('progbar');
   bar.hidden = state.tab !== 'un';
@@ -963,7 +967,7 @@ function assignOne(id, name) {
   const re = !!r.auditor;
   r.auditor = name; r.status = 'AUDIT_ASSIGNED';
   state.sel.delete(id);
-  closeMenu(); hideResult(); renderBody();
+  closeMenu(); hideResult(); resetFilters(); renderProgBar(); renderBody();
   snack(`${id} ${re ? 're-assigned' : 'assigned'} to ${name}`);
 }
 function unassign(id) {
@@ -1149,7 +1153,7 @@ function confirmBulk() {
   plan.assign.forEach(r => { r.auditor = a.name; r.status = 'AUDIT_ASSIGNED'; state.sel.delete(r.id); });
   closeBulk();
   showResult(a, plan);
-  renderBody();
+  resetFilters(); renderProgBar(); renderBody();
 }
 function showResult(a, plan) {
   const el = document.getElementById('result');
