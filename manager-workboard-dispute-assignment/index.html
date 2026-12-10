@@ -25,8 +25,10 @@
 </head>
 <body>
 <nav class="version-bar" role="tablist" aria-label="Prototype version">
+  <!-- Hidden for now; v1.html and v2.html are still in this folder. To bring them back, re-add:
   <button role="tab" data-version="v1.html" aria-selected="false">V1</button>
   <button role="tab" data-version="v2.html" aria-selected="false">V2</button>
+  and add 'v1.html', 'v2.html' to the files list in the script below. -->
   <button role="tab" data-version="v3.html" aria-selected="false">V3</button>
   <button role="tab" data-version="designer.html" aria-selected="false">Designer enhanced</button>
 </nav>
@@ -47,7 +49,7 @@
     });
     var saved = null;
     try { saved = localStorage.getItem('pi-dispute-version'); } catch (e) {}
-    var files = ['v1.html', 'v2.html', 'v3.html', 'designer.html'];
+    var files = ['v3.html', 'designer.html'];
     select(files.indexOf(saved) >= 0 ? saved : 'designer.html');
   })();
 </script>
