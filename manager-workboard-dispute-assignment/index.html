@@ -42,15 +42,11 @@
         t.setAttribute('aria-selected', String(t.dataset.version === file));
       });
       frame.src = file;
-      try { localStorage.setItem('pi-dispute-version', file); } catch (e) {}
     }
     tabs.forEach(function (t) {
       t.addEventListener('click', function () { select(t.dataset.version); });
     });
-    var saved = null;
-    try { saved = localStorage.getItem('pi-dispute-version'); } catch (e) {}
-    var files = ['v3.html', 'designer.html'];
-    select(files.indexOf(saved) >= 0 ? saved : 'designer.html');
+    select('v3.html');
   })();
 </script>
 </body>
