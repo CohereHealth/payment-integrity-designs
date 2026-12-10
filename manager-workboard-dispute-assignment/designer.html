@@ -210,6 +210,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--primary);cursor:p
 .bp-sum .nrwarn svg{width:14px;height:14px;fill:#C25E00;flex-shrink:0;margin-top:2px}
 
 /* Call decisions (Dec 8) */
+#urgent .dlg-body{max-height:62vh;overflow-y:auto}
 .mixwarn{display:none;gap:8px;align-items:flex-start;margin:-4px 0 12px;padding:8px 12px;border:1px solid #FFE2B8;border-radius:4px;background:#FFF4E5;color:#663C00;font-size:13.5px;line-height:1.5}
 .mixwarn.show{display:flex}
 .mixwarn svg{width:16px;height:16px;fill:#C25E00;flex-shrink:0;margin-top:2px}
@@ -449,6 +450,7 @@ table.wb th.sorted.asc .sort svg:first-child,table.wb th.sorted.desc .sort svg:l
     <div class="dlg-body">
       <p id="urg-total"></p>
       <table class="dlg-tbl"><thead><tr><th>TYPE</th><th>COUNTS</th></tr></thead><tbody id="urg-rows"></tbody></table>
+      <div id="urg-pend"></div>
     </div>
     <div class="dlg-foot"><button class="btn btn-t" onclick="closeUrgent()">OK</button></div>
   </div>
@@ -625,6 +627,8 @@ const ASSIGNED = [
 ASSIGNED.forEach(([wt, lvl, st, a], i) => ROWS.push(mk(wt, lvl, { status: st, auditor: a,
   history: lvl === 'Initial' ? [] : H(['Initial', pick(AUDITORS.filter(x => x.skills.includes(wt) && x.name !== a)).name]) })));
 // Backup auditors: have auditor access but sit outside the core team. Hidden until searched by name.
+ROWS.push(mk('Professional','Initial',{ status:'PENDED_MANAGER', auditor:'Ben Ortiz', days:21 }),
+  mk('Clinical','Initial',{ status:'PENDED_SYSTEM_ERROR', auditor:'Hector Ramos', days:34 }));
 AUDITORS.push(
   { name:'Nora Hayes', skills:['Clinical','HBA'], base:[3,0,0], disp:0, backup:true },
   { name:'Tessa Lund', skills:['Outpatient','HCD Outpatient','HCD Professional','DME Outpatient','DME Professional'], base:[2,0,1], disp:0, backup:true },
@@ -649,8 +653,9 @@ const progKey = r => PROG_CHIPS.find(c => c.wts && c.wts.includes(r.workType)).k
 const progLabel = k => PROG_CHIPS.find(c => c.key === k).label;
 const inProg = (r, k) => { const c = PROG_CHIPS.find(x => x.key === k); return !c || !c.wts || c.wts.includes(r.workType); };
 
+const skillGroup = s => /^HCD/.test(s) ? 'HCD' : /^DME/.test(s) ? 'DME' : s;
 function blockFor(r, a) {
-  if (!a.skills.includes(r.workType)) return { code:'skill', text:'Not eligible — no matching program skill' };
+  if (!a.skills.some(x => skillGroup(x) === skillGroup(r.workType))) return { code:'skill', text:'Not eligible — no matching program skill' };
   if (isDispute(r)) {
     const prior = r.history.find(h => h.auditor === a.name);
     if (prior) return { code:'prior', text:`Already audited this claim (${prior.level === 'Initial' ? 'initial audit' : prior.level.toLowerCase()})`, level: prior.level };
@@ -668,16 +673,15 @@ function workload(a) {
   const pip = Math.ceil(p * .5) + n('PENDED_IN_PROGRESS');
   const mgr = Math.round(p * .3) + n('PENDED_MANAGER');
   const err = p - Math.ceil(p * .5) - Math.round(p * .3) + n('PENDED_SYSTEM_ERROR');
-  const rec = n('PENDED_ADDITIONAL_MEDICAL_RECORDS');
   const disputes = a.disp + live.filter(r => isDispute(r) && !r.status.startsWith('CANCELLED')).length;
-  const queue = assigned + started + pip + mgr + err + rec;
-  return { assigned, started, pip, mgr, err, rec, disputes, queue, open: queue };
+  const queue = assigned + started + pip + mgr + err;
+  return { assigned, started, pip, mgr, err, disputes, queue, open: queue };
 }
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 function loadText(a) {
   const w = workload(a);
   const parts = [`${w.assigned} assigned`, w.pip && `${w.pip} pended in progress`, w.mgr && `${w.mgr} pended manager`,
-    w.err && `${w.err} system error`, w.rec && `${w.rec} pended for records`].filter(Boolean);
+    w.err && `${w.err} system error`].filter(Boolean);
   return `<b>${w.queue} in queue</b> · ${parts.join(' · ')} · ${plural(w.disputes, 'dispute')}`;
 }
 const nearCap = (a, extra = 0) => workload(a).open + extra > CAPACITY * 0.9;
@@ -976,6 +980,7 @@ function openBulk(preselect) {
   if (!rows.length || new Set(rows.map(progKey)).size > 1) return;
   bulk = { rows, pick: preselect || null, showAll:false };
   document.getElementById('bp-find').value = '';
+  document.querySelector('.bp-find-hint').textContent = 'Backup auditors outside the core team can only be assigned one audit at a time.';
   renderNeed(rows);
   single = null;
   document.querySelector('.bp-body .bp-sec-title').firstChild.textContent = 'Selected audits ';
@@ -996,6 +1001,7 @@ function openSingle(r) {
   single = { r, pick:null };
   bulk = { rows:[], pick:null, showAll:false };
   document.getElementById('bp-find').value = '';
+  document.querySelector('.bp-find-hint').textContent = 'Backup auditors outside the core team only show up when you search their name.';
   renderNeed([r]);
   const re = !!r.auditor;
   document.getElementById('bp-title').textContent = `${re ? 'Re-Assign' : 'Assign'} ${r.id}`;
@@ -1104,8 +1110,9 @@ function renderBulk() {
       }).join('')}${long && g.rows.length > 3 ? `<li class="bpg-item more">+ ${g.rows.length - 3} more</li>` : ''}</ul></div>`;
   }).join('') + (rows.length > 8 ? `<button class="bp-more" onclick="bulk.showAll=!bulk.showAll;renderBulk()">${bulk.showAll ? 'Show fewer' : `Show all ${rows.length}`}</button>` : '');
 
-  const allC = audPool().map(x => ({ a:x, p:bulkPlan(rows, x) }));
-  const cands = allC.filter(c => !c.a.backup), bkC = allC.filter(c => c.a.backup);
+  const bq = findQ();
+  const cands = AUDITORS.filter(x => !x.backup && (!bq || x.name.toLowerCase().includes(bq))).map(x => ({ a:x, p:bulkPlan(rows, x) }));
+  const bkHit = bq ? AUDITORS.filter(x => x.backup && x.name.toLowerCase().includes(bq)) : [];
   const byFit = (x, y) => (y.p.assign.length - x.p.assign.length) || (workload(x.a).open - workload(y.a).open);
   const ok = cands.filter(c => c.p.assign.length && !c.p.prior.length).sort(byFit);
   const nr = cands.filter(c => c.p.assign.length && c.p.prior.length).sort(byFit);
@@ -1118,8 +1125,8 @@ function renderBulk() {
     + nr.map(c => card(c, `Already audited ${c.p.prior.length === 1 ? (rows.length === 1 ? 'this claim' : '1 of these claims') : `${c.p.prior.length} of these claims`} at an earlier level`)).join('')
     + (none.length ? secTitle("Can't be assigned", none.length) : '')
     + none.map(c => blockedCard(c.a, 'No matching program skill')).join('')
-    + backupSec(bkC.map(c => c.p.assign.length ? card(c, BACKUP_NOTE) : blockedCard(c.a, 'No matching program skill')))
-    + noMatch();
+    + (bkHit.length ? `<div class="aud-empty">${bkHit.map(x => esc(x.name)).join(', ')} can't take a bulk assignment. To use a backup auditor, assign one audit at a time with its own Assign button.</div>`
+        : bq && !cands.length ? `<div class="aud-empty">No auditor matches “${esc(bq)}”.</div>` : '');
 
   const sum = document.getElementById('bp-sum');
   const go = document.getElementById('bp-go');
@@ -1199,6 +1206,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMenu(
   old.forEach(r => { const k = SKILL_NAME[r.workType] === 'Inpatient DRG' ? 'Clinical' : r.workType; by[k] = (by[k] || 0) + 1; });
   document.getElementById('urg-total').textContent = `Total Number of Unassigned Audits: ${un.length}`;
   document.getElementById('urg-rows').innerHTML = Object.entries(by).map(([k, n]) => `<tr><td>${k}</td><td>${n}</td></tr>`).join('');
+  const PEND_LBL = { PENDED_IN_PROGRESS:'Pended in progress', PENDED_MANAGER:'Pended manager', PENDED_SYSTEM_ERROR:'System error' };
+  const aging = ROWS.filter(r => PEND_LBL[r.status] && r.days > 7), pb = {};
+  aging.forEach(r => { pb[r.status] = (pb[r.status] || 0) + 1; });
+  if (aging.length) document.getElementById('urg-pend').innerHTML = `<p style="margin:16px 0 8px">Also pended for more than 7 days: ${aging.length}</p>
+    <table class="dlg-tbl"><thead><tr><th>STATUS</th><th>COUNTS</th></tr></thead><tbody>${Object.entries(pb).map(([k, n]) => `<tr><td>${PEND_LBL[k]}</td><td>${n}</td></tr>`).join('')}</tbody></table>`;
   document.getElementById('urgent').classList.add('open');
 })();
 
