@@ -2933,7 +2933,18 @@ body:has(.bp.open) .gd-pill,body:has(.bp.open) .gd-note{display:none}
 .gd-btn-t{color:#F5D08A}.gd-btn-t:hover{background:rgba(245,208,138,.12)}
 .gd-btn-c{background:#F2B84B;color:#2B3648}.gd-btn-c:hover{background:#E5A82F}
 .gd-panel[hidden]{display:none}
-.gd-panel.walk{height:auto;bottom:auto}</style></head><body>
+.gd-panel.walk{height:auto;bottom:auto}</style><style>
+.gd-panel:not(.walk){right:auto;left:16px;top:auto;bottom:20px;width:272px}
+.gd-pill{right:auto;left:16px}
+.gd-sc{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 10px}
+#gd-pick .gd-sub{display:none}
+#gd-pick .gd-reset{margin-top:6px;padding-top:6px}
+.gd-scen{gap:1px}
+.gd-panel:not(.walk){padding:10px 14px 8px}
+.gd-sc b{display:inline;font-size:13px}
+.gd-sc span{display:inline;margin:0;white-space:nowrap;font-size:11px}
+.gd-head{margin-bottom:8px}
+</style></head><body>
     <!-- Google Tag Manager (noscript) -->
     
     <!-- End Google Tag Manager (noscript) -->
@@ -3208,7 +3219,7 @@ const SCENARIOS = [
   { name: 'No change', desc: 'Paid the same at both audits', from: 7, to: 8 },
   { name: 'Add a code in Edit mode', desc: 'Add row, then Save or Cancel', from: 8, to: 11 },
 ];
-$g('gd-scen').innerHTML = SCENARIOS.map((s, k) => `<button class="gd-sc" data-k="${k}"><b>${s.name}</b><span>${s.desc} · ${s.to - s.from} step${s.to - s.from > 1 ? 's' : ''}</span></button>`).join('');
+$g('gd-scen').innerHTML = SCENARIOS.map((s, k) => `<button class="gd-sc" data-k="${k}" title="${s.desc}"><b>${s.name}</b><span>${s.to - s.from} step${s.to - s.from > 1 ? 's' : ''}</span></button>`).join('');
 qa('#gd-scen .gd-sc').forEach(b => b.addEventListener('click', () => play(+b.dataset.k)));
 
 function rect(t) {
