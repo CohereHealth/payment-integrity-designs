@@ -299,6 +299,7 @@ table.wb th.sorted.asc .sort svg:first-child,table.wb th.sorted.desc .sort svg:l
 .icon-x svg{width:20px;height:20px;fill:currentColor}
 .bp-body{flex:1;overflow-y:auto;padding:4px 20px 16px}
 .bp-sec-title{font-size:12px;font-weight:700;text-transform:uppercase;color:var(--text);margin:16px 0 8px;display:flex;align-items:center;gap:8px}
+.bp-sec-title .sec-note{font-weight:400;text-transform:none;color:var(--text-3);font-size:12.5px;margin-left:2px}
 .bp-sec-title .ct{font-weight:400;text-transform:none;color:var(--text-3);font-size:13px}
 .bp-audits{border:1px solid var(--line);border-radius:4px}
 .bpa{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 10px;border-bottom:1px solid var(--line);font-size:13px}
@@ -1083,7 +1084,7 @@ const blockedCard = (a, text) => `<div class="aud blocked" aria-disabled="true">
         <div class="aud-reason">${BLOCK_ICO}<span>${text}</span></div>
       </div></div>`;
 const setAudCount = () => { const n = document.querySelectorAll('#bp-auditors input[type=radio]:not([disabled])').length; document.getElementById('bp-aud-ct').textContent = `(${n})`; };
-const secTitle = (t, n) => `<div class="bp-sec-title" style="margin-top:18px">${t} <span class="ct">(${n})</span></div>`;
+const secTitle = (t, n, note) => `<div class="bp-sec-title" style="margin-top:18px">${t} <span class="ct">(${n})</span>${note ? `<span class="sec-note">${note}</span>` : ''}</div>`;
 const capWarn = (a, add) => workload(a).open + add > CAPACITY
   ? `<div class="capwarn">${WARN_ICO}<span>This takes ${esc(first(a))} to ${workload(a).open + add} open audits. The usual load is ${CAPACITY}, so turnaround times may slip.</span></div>` : '';
 const pickSingle = n => { single.pick = n; renderSingle(); };
@@ -1105,7 +1106,7 @@ function renderSingle() {
   const no = list.filter(x => x.b && x.b.code === 'skill');
   document.getElementById('bp-auditors').innerHTML =
     ok.map(({ a }) => audCard(a, { pick, onPick:'pickSingle', extra:1 })).join('')
-    + (nr.length ? secTitle('Not recommended', nr.length) : '')
+    + (nr.length ? secTitle('Not recommended', nr.length, 'Previously reviewed by this auditor') : '')
     + nr.map(({ a, b }) => audCard(a, { pick, onPick:'pickSingle', reason:b.text, extra:1 })).join('')
     + (no.length ? secTitle("Can't be assigned", no.length) : '')
     + no.map(({ a, b }) => blockedCard(a, b.text)).join('')
@@ -1162,11 +1163,12 @@ function renderBulk() {
   const ok = cands.filter(c => c.p.assign.length && !c.p.prior.length).sort(byFit);
   const nr = cands.filter(c => c.p.assign.length && c.p.prior.length).sort(byFit);
   const none = cands.filter(c => !c.p.assign.length);
-  const fit = c => c.p.assign.length === rows.length ? `Can take all ${rows.length}` : `Can take ${c.p.assign.length} of ${rows.length}`;
-  const card = (c, reason) => audCard(c.a, { pick, onPick:'pickBulk', fit:fit(c), part:c.p.assign.length < rows.length, reason, extra:c.p.assign.length });
+  const skillOk = c => rows.length - c.p.skip.filter(s => s.code === 'skill').length;
+  const fit = c => skillOk(c) === rows.length ? `Skill match: All ${rows.length}` : `Skill match: ${skillOk(c)} of ${rows.length}`;
+  const card = (c, reason) => audCard(c.a, { pick, onPick:'pickBulk', fit:fit(c), part:skillOk(c) < rows.length, reason, extra:c.p.assign.length });
   document.getElementById('bp-auditors').innerHTML =
     ok.map(c => card(c)).join('')
-    + (nr.length ? secTitle('Not recommended', nr.length) : '')
+    + (nr.length ? secTitle('Not recommended', nr.length, 'Already audited some of these claims') : '')
     + nr.map(c => card(c, `Already audited ${c.p.prior.length === 1 ? (rows.length === 1 ? 'this claim' : '1 of these claims') : `${c.p.prior.length} of these claims`} at an earlier level`)).join('')
     + (none.length ? secTitle("Can't be assigned", none.length) : '')
     + none.map(c => blockedCard(c.a, 'No matching program skill')).join('')
