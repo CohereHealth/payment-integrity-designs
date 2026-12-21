@@ -3003,6 +3003,11 @@ body:has(.bp.open) .gd-pill,body:has(.bp.open) .gd-note{display:none}
 #pv-edit table.pv-auditlines tbody tr>td:nth-child(2) .MuiInputBase-root{min-width:22px!important}
 #pv-edit table.pv-auditlines tbody tr>td:nth-child(2) .MuiTextField-root{margin:0!important}
 }
+</style><style>
+#pv-snack{left:50%!important;right:auto!important;bottom:auto!important;top:76px;transform:translate(-50%,-12px)!important;max-width:620px;text-align:left;line-height:1.45;z-index:2100}
+#pv-snack.show{transform:translate(-50%,0)!important}
+@keyframes pvFlash{0%{background:#FFF1C7;box-shadow:0 0 0 6px #FFF1C7}100%{background:transparent;box-shadow:0 0 0 6px transparent}}
+.pv-flash{animation:pvFlash 2.4s ease-out;border-radius:4px}
 </style></head><body>
     <!-- Google Tag Manager (noscript) -->
     
@@ -3050,7 +3055,7 @@ const $ = id => document.getElementById(id);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 let snackT;
-function snack(msg) { const s = $('pv-snack'); s.textContent = msg; s.classList.add('show'); clearTimeout(snackT); snackT = setTimeout(() => s.classList.remove('show'), 3200); }
+function snack(msg, ms = 3200) { const s = $('pv-snack'); s.textContent = msg; s.classList.add('show'); clearTimeout(snackT); snackT = setTimeout(() => s.classList.remove('show'), ms); }
 
 function setOpen(sum, open) {
   const col = sum.nextElementSibling;
@@ -3216,9 +3221,59 @@ buttons().forEach(b => {
     if (empty.length) { snack('Enter a procedure code for each new row'); empty[0].querySelector('input').focus(); return; }
     newRows.forEach(r => { r.classList.remove('pv-newrow'); r.querySelector('.pv-del')?.remove(); });
     savedRows = auditBody().innerHTML; updateSave();
-    snack(newRows.length ? `${newRows.length} code${newRows.length > 1 ? 's' : ''} added (prototype only, nothing is saved)` : 'Changes saved (prototype only)');
+    const before = readTotal('Total Savings');
+    const t = computeTotals();
+    setTotal('Total Plan Paid Amount', t.plan); setTotal('Total Revised Plan Paid Amount', t.revised); setTotal('Total Savings', t.savings);
+    const added = newRows.map(r => r.querySelector('input[type=text]').value.trim());
+    const off = t.unmatched.filter(c => added.includes(c));
+    const changed = Math.abs(t.savings - before) > 0.004;
+    const parts = [];
+    if (newRows.length) parts.push(`${newRows.length} code${newRows.length > 1 ? 's' : ''} added.`);
+    if (changed) parts.push(`Total Savings updated from ${fmt(before)} to ${fmt(t.savings)}. Revised Plan Paid is now ${fmt(t.revised)}.`);
+    const dup = t.dupes.filter(c => added.includes(c));
+    if (off.length) parts.push(`${off.join(', ')} ${off.length > 1 ? 'are' : 'is'} not on the claim lines, so ${off.length > 1 ? 'they do' : 'it does'} not change the totals.`);
+    if (dup.length) parts.push(`${dup.join(', ')} already ${dup.length > 1 ? 'have' : 'has'} an audit result, so the new row does not change the totals.`);
+    if (!off.length && !dup.length && !changed) parts.push('The totals did not change.');
+    snack(parts.join(' '), 6500);
+    if (changed) {
+      const hs = ['Total Revised Plan Paid Amount', 'Total Savings'].flatMap(totalEls).filter(h => h.getClientRects().length);
+      hs.forEach(h => { h.classList.remove('pv-flash'); void h.offsetWidth; h.classList.add('pv-flash'); });
+      hs[0]?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
   });
 });
+
+/* Totals: recalculated from the audit results on Save */
+const money = v => { const n = parseFloat(String(v).replace(/[$,\s]/g, '')); return isNaN(n) ? null : n; };
+const fmt = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const totalEls = label => $$('p').filter(p => p.textContent.trim() === label).map(p => p.parentElement.querySelector('h5')).filter(Boolean);
+const readTotal = label => money(totalEls(label)[0]?.textContent) || 0;
+function setTotal(label, n) { totalEls(label).forEach(h => { h.textContent = fmt(n); }); }
+function claimLines() {
+  const t = $$('#pv-view table').find(x => x.querySelector('th.pv-initial'));
+  return $$('tbody tr', t).map(tr => { const c = tr.children; return { code: c[0].textContent.trim(), qty: parseFloat(c[3].textContent) || 1, paid: money(c[8].textContent) }; });
+}
+function computeTotals() {
+  const lines = claimLines(), used = new Set(), unmatched = [], dupes = [];
+  let savings = 0;
+  $$('tr', auditBody()).forEach(tr => {
+    const code = tr.querySelector('input[type=text]')?.value.trim();
+    if (!code) return;
+    const res = tr.querySelector('[role=combobox].MuiSelect-select')?.textContent.trim();
+    const i = lines.findIndex((l, k) => !used.has(k) && l.code === code && l.paid !== null);
+    if (i < 0) { (lines.some(l => l.code === code && l.paid !== null) ? dupes : unmatched).push(code); return; }
+    used.add(i);
+    const l = lines[i];
+    if (res === 'Deny') savings += l.paid;
+    else if (res === 'Partially Deny') {
+      const q = parseFloat(tr.querySelector('input[type=number]')?.value);
+      if (!isNaN(q)) savings += l.paid * Math.max(0, Math.min(1, 1 - q / l.qty));
+    }
+  });
+  const plan = lines.reduce((a, l) => a + (l.paid || 0), 0);
+  savings = Math.round(savings * 100) / 100;
+  return { plan, revised: Math.round((plan - savings) * 100) / 100, savings, unmatched, dupes };
+}
 
 /* Action dropdown outside the worksheet */
 $$('[role=combobox].MuiSelect-select').filter(c => !c.closest('#pv-edit') && !c.closest('#pv-view')).forEach(c => {
@@ -3269,6 +3324,8 @@ const STEPS = [
     target: () => $g('pv-add-row'), enter: async () => { window.pvSetEdit(true); await wait(80); $g('pv-add-row').scrollIntoView({ block: 'center' }); } },
   { name: 'A new code added', tag: 'New', text: 'The new line has a delete icon until it is saved. Save asks for a procedure code before it keeps the line.',
     target: () => qa('#pv-edit tr.pv-newrow')[0], enter: async () => { window.pvSetEdit(true); if (!qa('#pv-edit tr.pv-newrow').length) window.pvAddRow(false); await wait(80); qa('#pv-edit tr.pv-newrow')[0].scrollIntoView({ block: 'center' }); } },
+  { name: 'Savings update', tag: 'New', text: 'Save recalculates the totals above the claim lines. Try it: type 23430 in the new row, pick Deny and Save. Total Savings goes up by $150.00, Total Revised Plan Paid goes down, and a message says what changed. Cutting units with Partially Deny works the same way.',
+    target: () => { const p = qa('#pv-edit p').find(x => x.textContent.trim() === 'Total Savings'); return p && p.parentElement.parentElement; }, enter: async () => { window.pvSetEdit(true); if (!qa('#pv-edit tr.pv-newrow').length) window.pvAddRow(false); await wait(80); } },
 ];
 const SCENARIOS = [
   { name: 'Overview', desc: 'The dispute header, the initial claim link and the new column', from: 0, to: 3 },
@@ -3277,7 +3334,7 @@ const SCENARIOS = [
   { name: 'Partial approval: units', desc: 'Billed 4 times, 3 approved', from: 5, to: 6 },
   { name: 'Line missing from dispute claim', desc: 'On the initial claim, dropped since', from: 6, to: 7 },
   { name: 'No change', desc: 'Paid the same at both audits', from: 7, to: 8 },
-  { name: 'Add a code in Edit mode', desc: 'Add row, then Save or Cancel', from: 8, to: 11 },
+  { name: 'Add a code in Edit mode', desc: 'Add row, deny it and watch the savings update', from: 8, to: 12 },
 ];
 $g('gd-scen').innerHTML = SCENARIOS.map((s, k) => `<button class="gd-sc" data-k="${k}" title="${s.desc}"><b>${s.name}</b><span>${s.to - s.from} step${s.to - s.from > 1 ? 's' : ''}</span></button>`).join('');
 qa('#gd-scen .gd-sc').forEach(b => b.addEventListener('click', () => play(+b.dataset.k)));
