@@ -2857,7 +2857,9 @@ body::backdrop { background-color: rgb(250, 250, 251); }
 #pv-add-row{text-transform:none;color:var(--primary-color,#039ec3)!important;border-color:rgba(3,158,195,.5)!important}
 #pv-add-row:hover{background:rgba(3,158,195,.04)!important;border-color:var(--primary-color,#039ec3)!important}
 tr.pv-newrow td{background:#F4FBFD}
-.pv-del{border:none;background:none;color:#48505C;cursor:pointer;padding:4px;border-radius:4px;margin-left:4px}
+#pv-edit table.pv-auditlines{padding-right:44px;box-sizing:content-box}
+#pv-edit table.pv-auditlines>tbody>tr{position:relative}
+.pv-del{position:absolute;right:-38px;top:50%;transform:translateY(-50%);display:inline-flex;border:none;background:none;color:#48505C;cursor:pointer;padding:6px;border-radius:4px;margin:0}
 .pv-del:hover{background:rgba(0,0,0,.05);color:#B42318}
 .pv-menu{position:fixed;inset:0;z-index:1400}
 .pv-backdrop{position:fixed;inset:0}
@@ -3129,7 +3131,7 @@ function blankRow() {
   del.type = 'button'; del.className = 'pv-del'; del.setAttribute('aria-label', 'Remove row'); del.title = 'Remove row';
   del.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>';
   del.addEventListener('click', () => { tr.remove(); updateSave(); });
-  last.appendChild(del);
+  tr.appendChild(del);
   return tr;
 }
 window.pvAddRow = focus => { addRow(); if (focus === false) document.activeElement?.blur(); };
@@ -3142,6 +3144,7 @@ function addRow() {
 
 window.addEventListener('DOMContentLoaded', () => {});
 const tb = auditBody();
+tb.closest('table').classList.add('pv-auditlines');
 rowTemplate = $$('tr', tb).pop().cloneNode(true);
 wireRows(edit);
 $('pv-add-row')?.addEventListener('click', e => { e.preventDefault(); addRow(); });
