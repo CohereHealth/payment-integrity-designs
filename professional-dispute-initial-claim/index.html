@@ -2857,7 +2857,37 @@ body::backdrop { background-color: rgb(250, 250, 251); }
 #pv-add-row{text-transform:none;color:var(--primary-color,#039ec3)!important;border-color:rgba(3,158,195,.5)!important}
 #pv-add-row:hover{background:rgba(3,158,195,.04)!important;border-color:var(--primary-color,#039ec3)!important}
 tr.pv-newrow td{background:#F4FBFD}
-#pv-edit table.pv-auditlines{padding-right:44px;box-sizing:content-box}
+#pv-edit table.pv-auditlines{width:100%!important;table-layout:fixed!important;padding-right:40px;box-sizing:border-box}
+#pv-edit table.pv-auditlines td,#pv-edit table.pv-auditlines th{padding-left:5px!important;padding-right:5px!important}
+#pv-edit table.pv-auditlines thead th>div{width:auto!important;min-width:0!important;max-width:none!important}
+#pv-edit table.pv-auditlines thead tr:first-child th:nth-child(1){width:11%!important}
+#pv-edit table.pv-auditlines thead tr:first-child th:nth-child(2){width:20%!important}
+#pv-edit table.pv-auditlines thead tr:first-child th:nth-child(3){width:11%!important}
+#pv-edit table.pv-auditlines thead tr:first-child th:nth-child(4){width:12%!important}
+#pv-edit table.pv-auditlines thead tr:first-child th:nth-child(5){width:8%!important}
+#pv-edit table.pv-auditlines thead tr:first-child th:nth-child(6){width:13%!important}
+#pv-edit table.pv-auditlines thead tr:first-child th:nth-child(7){width:9%!important}
+#pv-edit table.pv-auditlines thead tr:first-child th:nth-child(8){width:16%!important}
+#pv-edit table.pv-auditlines thead th{overflow:visible}
+#pv-edit table.pv-auditlines thead th .MuiBox-root,#pv-edit table.pv-auditlines thead th .MuiStack-root{white-space:normal!important;text-align:center;line-height:1.35}
+#pv-edit table.pv-auditlines thead tr:first-child th{height:64px}
+#pv-edit table.pv-auditlines tbody tr>td:nth-child(1) .MuiTextField-root,#pv-edit table.pv-auditlines tbody tr>td:nth-child(1) .MuiInputBase-root{width:100%!important;min-width:0!important}
+#pv-edit table.pv-auditlines tbody tr>td:nth-child(2) .MuiStack-root{display:flex!important;flex-wrap:nowrap!important;gap:3px!important}
+#pv-edit table.pv-auditlines tbody tr>td:nth-child(2) .MuiTextField-root,#pv-edit table.pv-auditlines tbody tr>td:nth-child(2) .MuiInputBase-root{flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:34px!important}
+#pv-edit table.pv-auditlines tbody tr>td:nth-child(2) .MuiTextField-root{flex:1 1 0!important}
+#pv-edit table.pv-auditlines tbody tr>td:nth-child(3)>div{display:flex!important;align-items:center;gap:2px!important;flex-wrap:nowrap!important}
+#pv-edit table.pv-auditlines tbody tr>td:nth-child(3) .MuiBox-root{flex:1 1 0!important;width:auto!important;min-width:0!important}
+#pv-edit table.pv-auditlines tbody tr>td:nth-child(3) .MuiTextField-root,#pv-edit table.pv-auditlines tbody tr>td:nth-child(3) .MuiInputBase-root{width:100%!important;min-width:0!important}
+#pv-edit table.pv-auditlines tbody tr>td:nth-child(3) button{flex:0 0 auto}
+#pv-edit table.pv-auditlines .pv-date{width:100%!important;max-width:120px}
+#pv-edit table.pv-auditlines .pv-date .MuiInputBase-input{font-size:13px!important;padding-left:4px!important;padding-right:4px!important}
+#pv-edit table.pv-auditlines tbody tr>td:nth-child(6) .MuiInputBase-root,#pv-edit table.pv-auditlines tbody tr>td:nth-child(7) .MuiInputBase-root,#pv-edit table.pv-auditlines tbody tr>td:nth-child(8) .MuiInputBase-root{width:100%!important;min-width:0!important}
+#pv-edit table.pv-auditlines tbody tr>td:nth-child(6) .MuiInputBase-root{max-width:132px}
+#pv-edit table.pv-auditlines tbody tr>td:nth-child(7) .MuiInputBase-root{max-width:76px}
+#pv-edit table.pv-auditlines tbody tr>td:nth-child(8) .MuiInputBase-root{max-width:200px}
+#pv-edit table.pv-auditlines tbody tr>td:nth-child(2) .MuiStack-root{gap:3px!important;flex-wrap:nowrap!important}
+#pv-edit table.pv-auditlines tbody tr>td:nth-child(3) .MuiStack-root{gap:2px!important}
+#pv-edit table.pv-auditlines .pv-date .MuiInputBase-input{font-size:13px!important;padding-left:4px!important;padding-right:4px!important}
 #pv-edit table.pv-auditlines>tbody>tr{position:relative}
 .pv-del{position:absolute;right:-38px;top:50%;transform:translateY(-50%);display:inline-flex;border:none;background:none;color:#48505C;cursor:pointer;padding:6px;border-radius:4px;margin:0}
 .pv-del:hover{background:rgba(0,0,0,.05);color:#B42318}
@@ -2946,6 +2976,33 @@ body:has(.bp.open) .gd-pill,body:has(.bp.open) .gd-note{display:none}
 .gd-sc b{display:inline;font-size:13px}
 .gd-sc span{display:inline;margin:0;white-space:nowrap;font-size:11px}
 .gd-head{margin-bottom:8px}
+</style><style>
+#pv-edit table.pv-auditlines tbody tr>td:nth-child(2) input,#pv-edit table.pv-auditlines tbody tr>td:nth-child(3) input{padding-left:0!important;padding-right:0!important;text-align:center}
+#pv-edit table.pv-auditlines tbody tr>td:nth-child(2) .MuiInputBase-root{min-width:26px!important}
+#pv-edit table.pv-auditlines tbody tr>td:nth-child(1) input{padding-left:8px!important;padding-right:4px!important}
+#pv-edit table.pv-auditlines [role=combobox]{padding-left:6px!important;padding-right:24px!important;overflow:hidden;text-overflow:clip}
+@media (max-width:1300px){
+#pv-edit table.pv-auditlines thead th{font-size:10.5px!important;letter-spacing:0!important}
+#pv-edit table.pv-auditlines td,#pv-edit table.pv-auditlines th{padding-left:3px!important;padding-right:3px!important}
+#pv-edit table.pv-auditlines tbody tr>td:nth-child(2) .MuiStack-root{gap:2px!important}
+#pv-edit table.pv-auditlines tbody tr>td:nth-child(6) .MuiInputBase-root{font-size:12px}
+#pv-edit table.pv-auditlines thead tr:first-child th:nth-child(1){width:12%!important}
+#pv-edit table.pv-auditlines thead tr:first-child th:nth-child(2){width:21%!important}
+#pv-edit table.pv-auditlines thead tr:first-child th:nth-child(5){width:9%!important}
+#pv-edit table.pv-auditlines thead tr:first-child th:nth-child(6){width:14%!important}
+#pv-edit table.pv-auditlines thead tr:first-child th:nth-child(8){width:14%!important}
+}
+</style><style>
+@media (max-width:1300px){
+#pv-edit table.pv-auditlines thead [title="Toggle SortBy"],#pv-edit table.pv-auditlines thead .MuiTableSortLabel-root{display:none!important}
+#pv-edit table.pv-auditlines thead th .MuiBox-root,#pv-edit table.pv-auditlines thead th .MuiStack-root{overflow-wrap:anywhere;word-break:normal;max-width:100%}
+#pv-edit table.pv-auditlines thead th{font-size:10px!important}
+}
+</style><style>
+@media (max-width:1300px){
+#pv-edit table.pv-auditlines tbody tr>td:nth-child(2) .MuiInputBase-root{min-width:22px!important}
+#pv-edit table.pv-auditlines tbody tr>td:nth-child(2) .MuiTextField-root{margin:0!important}
+}
 </style></head><body>
     <!-- Google Tag Manager (noscript) -->
     
@@ -3272,6 +3329,7 @@ function play(k) {
 }
 function list() {
   G.walk = false; G.tok++;
+  if (window.pvSetEdit) window.pvSetEdit(false);
   const panel = $g('gd-panel'); panel.classList.remove('walk'); panel.style.left = ''; panel.style.top = ''; panel.style.right = ''; panel.style.bottom = '';
   $g('gd-pick').hidden = false; $g('gd-walk').hidden = true; $g('gd-ring').classList.remove('on');
 }
