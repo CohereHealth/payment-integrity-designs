@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaiser Reports · A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Comfortaa:wght@500&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{
+  --bg:#f7f9fb; --surface:#ffffff; --sunk:#f1f4f7; --line:#e3e8ee; --line-strong:#cfd7e0;
+  --fg:#1d2733; --fg-2:#3d4a58; --muted:#6c7886;
+  --teal:#3a97c4; --teal-ink:#1f6f96; --teal-soft:#e6f3fa; --teal-softer:#f2f9fd;
+  --pink:#d8336a;
+  --font:'Public Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:4px}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.shell{display:flex;min-height:100%}
+.rail{width:60px;flex:none;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:12px;position:sticky;top:0;height:100vh}
+.rail .r{width:36px;height:36px;border-radius:6px;display:grid;place-items:center;color:var(--fg-2)}
+.rail .r.menu{background:var(--sunk);margin-bottom:10px}
+.rail .r.on{background:var(--teal-soft);color:var(--teal-ink)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.hdr{height:60px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:5}
+.logo{display:flex;flex-direction:column;align-items:center;line-height:1}
+.logo b{font:500 30px/1 'Comfortaa',var(--font);letter-spacing:-.5px;color:var(--teal)}
+.logo b span{color:var(--pink)}
+.logo small{font:500 10.5px var(--font);letter-spacing:.32em;color:var(--fg-2);margin-top:3px;padding-left:.32em}
+.hdr-r{display:flex;align-items:center;gap:14px}
+.kb{background:var(--teal);color:#fff;border-radius:4px;padding:8px 16px;font-weight:500;display:flex;gap:10px;align-items:center}
+.kb:after{content:"";border:4px solid transparent;border-top-color:#fff;margin-top:4px}
+.av{width:40px;height:40px;border-radius:50%;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-size:16px}
+.page{flex:1;padding:22px 28px 28px;max-width:1440px;width:100%}
+.crumb{font-size:15px;color:var(--fg-2);display:flex;gap:8px;margin-bottom:18px}
+.crumb a{color:var(--fg-2)}
+.crumb a:hover{color:var(--teal-ink);text-decoration:underline}
+.crumb b{font-weight:600;color:var(--fg)}
+.ttl{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.ttl h1{margin:0;font-size:24px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.ttl p{margin:4px 0 0;color:var(--muted)}
+.tact{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sec{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--teal);color:var(--teal-ink);background:var(--surface);border-radius:4px;padding:7px 14px;font-weight:500;white-space:nowrap}
+.sec:hover{background:var(--teal-softer)}
+.sec .ico{width:16px;height:16px}
+.client{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--fg-2);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:5px 12px 5px 6px}
+.client i{width:22px;height:22px;border-radius:50%;background:var(--teal-ink);color:#fff;display:grid;place-items:center;font:600 10px var(--font);font-style:normal}
+.upd,.frq{white-space:nowrap}
+.tags{column-gap:14px!important}
+.ftr{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 28px;font-size:12.5px;color:var(--fg-2)}
+.ftr a{color:var(--teal)}
+.ext{width:15px;height:15px;color:var(--muted)}
+@media (max-width:760px){.rail{display:none}.hdr,.page,.ftr{padding-inline:16px}.kb{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.mscrim{position:fixed;inset:0;background:rgba(29,39,51,.4);z-index:40}
+.modal{position:fixed;z-index:41;top:50%;left:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--surface);border-radius:10px;box-shadow:0 24px 64px rgba(29,39,51,.28)}
+.modal header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
+.modal h2{margin:0;font-size:18px;font-weight:600}
+.mx{width:34px;height:34px;border-radius:6px;display:grid;place-items:center;color:var(--fg-2)}
+.mx:hover{background:var(--sunk)}
+.mbody{padding:18px 20px 6px}
+.mbody label{display:block;font-weight:600;margin-bottom:8px}
+.mbody textarea{width:100%;resize:vertical;min-height:120px;border:1px solid var(--line-strong);border-radius:6px;padding:10px 12px;font:inherit;color:var(--fg);background:var(--surface)}
+.mbody textarea:focus{outline:2px solid var(--teal);outline-offset:-1px;border-color:var(--teal)}
+.mnote{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+.merr{margin:8px 0 0;font-size:13px;color:#b3261e}
+.modal footer{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px 18px}
+.b1,.b2{border-radius:4px;padding:8px 16px;font-weight:500;border:1px solid var(--teal)}
+.b1{background:var(--teal);color:#fff}.b1:hover{background:var(--teal-ink);border-color:var(--teal-ink)}
+.b2{background:var(--surface);color:var(--teal-ink)}.b2:hover{background:var(--teal-softer)}
+.mdone{padding:28px 24px 8px;text-align:center}
+.mdone .ok{width:48px;height:48px;border-radius:50%;background:var(--teal-soft);color:var(--teal-ink);display:inline-grid;place-items:center;margin-bottom:10px}
+.mdone p{margin:6px 0 0;color:var(--fg-2)}
+.mdone footer{justify-content:center;padding-top:20px}
+.ga{columns:3;column-gap:20px}
+@media (max-width:1100px){.ga{columns:2}}
+@media (max-width:700px){.ga{columns:1}}
+.tile{break-inside:avoid;margin-bottom:20px;background:var(--surface);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.tile header{display:flex;gap:14px;align-items:center;padding:18px 20px;background:var(--teal-softer);border-bottom:1px solid var(--line)}
+.bi{width:40px;height:40px;border-radius:10px;background:var(--surface);color:var(--teal-ink);border:1px solid var(--teal-soft);display:grid;place-items:center;flex:none}
+.ht{min-width:0;flex:1}
+.tile h2{margin:0;font-size:16px;font-weight:600;line-height:1.3}
+.tile p{margin:2px 0 0;font-size:12.5px;color:var(--muted);text-wrap:pretty}
+.tile ul{list-style:none;margin:0;padding:6px 8px 8px;flex:1}
+.tile li+li{border-top:1px solid var(--line)}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 12px;border-radius:6px;margin:0}
+.ln .tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ln:hover{background:var(--teal-softer)}
+.ln:hover .nm{color:var(--teal-ink)}
+.ln:hover .ext{color:var(--teal)}
+.nm{font-weight:500;color:var(--fg);line-height:1.35}
+.ln .ext{align-self:center;margin:0}
+.meta{display:flex;flex-wrap:nowrap;align-items:center;font-size:12px;color:var(--fg-2)}
+.meta .upd,.meta .frq{white-space:nowrap}
+.meta .frq:before{content:"";display:inline-block;width:1px;height:12px;background:var(--line-strong);margin:0 10px;vertical-align:-2px}
+</style></head><body>
+<div class="shell">
+<nav class="rail" aria-label="Validate navigation">
+<span class="r menu"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M10 12h10M4 18h16M4 10l3 2-3 2"/></svg></span>
+<span class="r"><svg class="ico" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><span class="r"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 11l2 2 3-3"/></svg></span><span class="r"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3M12 11v6M9 14h6"/></svg></span><span class="r"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg></span><span class="r"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="r"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/><circle cx="15" cy="16" r="2"/></svg></span><span class="r"><svg class="ico" viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.500"/><path d="M4 20c0-4 3-6 6-6M15 16h6M15 19h4"/></svg></span><span class="r on"><svg class="ico" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg></span><span class="r"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-3"/></svg></span><span class="r"><svg class="ico" viewBox="0 0 24 24"><path d="M14 7l3-3 3 3-3 3zM4 20l9-9"/></svg></span>
+</nav>
+<div class="main">
+<header class="hdr"><a class="logo" href="#" aria-label="Cohere Validate home"><b>co<span>here</span></b><small>VALIDATE</small></a>
+<div class="hdr-r"><button class="kb">Knowledge Base</button><span class="av" aria-label="Signed in as PC">PC</span></div></header>
+<main class="page">
+<div class="crumb"><a href="#">Home</a><span>/</span><a href="#">Analytics</a><span>/</span><b>Kaiser Reports</b></div>
+<div class="ttl"><div><h1>Kaiser Reports</h1></div><div class="tact"><a class="sec" href="#" role="button" data-adhoc><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Request an ad hoc report</a></div></div>
+<div class="ga">
+<section class="tile">
+  <header><span class="bi"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6"/><path d="M16 15l2 2 4-4"/></svg></span><div class="ht"><h2>Claim selection</h2></div></header>
+  <ul><li><a class="ln" href="report.html#PR02" target="_blank" rel="noopener"><span class="tx"><span class="nm">DRG Claim Selection</span><span class="meta"><span class="upd">Updated 22 Dec 2026</span><span class="frq">Refreshed daily</span></span></span><svg class="ico ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a class="ln" href="report.html#PR01" target="_blank" rel="noopener"><span class="tx"><span class="nm">New Identification of Overpayments</span><span class="meta"><span class="upd">Updated 22 Dec 2026</span><span class="frq">Refreshed continuously</span></span></span><svg class="ico ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li></ul>
+</section><section class="tile">
+  <header><span class="bi"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><div class="ht"><h2>Audit status & findings</h2></div></header>
+  <ul><li><a class="ln" href="report.html#PR04" target="_blank" rel="noopener"><span class="tx"><span class="nm">DRG Findings Report</span><span class="meta"><span class="upd">Updated 22 Dec 2026</span><span class="frq">Refreshed daily</span></span></span><svg class="ico ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a class="ln" href="report.html#PR03" target="_blank" rel="noopener"><span class="tx"><span class="nm">Review Updates</span><span class="meta"><span class="upd">Updated 22 Dec 2026</span><span class="frq">Refreshed continuously</span></span></span><svg class="ico ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li></ul>
+</section><section class="tile">
+  <header><span class="bi"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11v8H8l-4 3z"/><path d="M15 9h5v8l-3-2h-6v-2"/></svg></span><div class="ht"><h2>Disputes & appeals</h2></div></header>
+  <ul><li><a class="ln" href="report.html#PR05" target="_blank" rel="noopener"><span class="tx"><span class="nm">Dispute & Reconsideration Responses</span><span class="meta"><span class="upd">Updated 22 Dec 2026</span><span class="frq">Refreshed daily</span></span></span><svg class="ico ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a class="ln" href="report.html#PR14" target="_blank" rel="noopener"><span class="tx"><span class="nm">Appeals & Overturn Report</span><span class="meta"><span class="upd">Updated 1 Dec 2026</span><span class="frq">Refreshed monthly</span></span></span><svg class="ico ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li></ul>
+</section><section class="tile">
+  <header><span class="bi"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg></span><div class="ht"><h2>Program performance</h2></div></header>
+  <ul><li><a class="ln" href="report.html#PR08" target="_blank" rel="noopener"><span class="tx"><span class="nm">DRG Program Performance Dashboard</span><span class="meta"><span class="upd">Updated 1 Dec 2026</span><span class="frq">Refreshed monthly</span></span></span><svg class="ico ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a class="ln" href="report.html#PR07" target="_blank" rel="noopener"><span class="tx"><span class="nm">SLA & Overturn Metrics</span><span class="meta"><span class="upd">Updated 1 Dec 2026</span><span class="frq">Refreshed monthly</span></span></span><svg class="ico ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a class="ln" href="report.html#PR13" target="_blank" rel="noopener"><span class="tx"><span class="nm">Volume & Avoidance Summary</span><span class="meta"><span class="upd">Updated 1 Dec 2026</span><span class="frq">Refreshed monthly</span></span></span><svg class="ico ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li></ul>
+</section><section class="tile">
+  <header><span class="bi"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.500-4.500M8.500 11h5M11 8.500v5"/></svg></span><div class="ht"><h2>DRG & root cause</h2></div></header>
+  <ul><li><a class="ln" href="report.html#PR16" target="_blank" rel="noopener"><span class="tx"><span class="nm">Top DRG Findings</span><span class="meta"><span class="upd">Updated 1 Dec 2026</span><span class="frq">Refreshed monthly</span></span></span><svg class="ico ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a class="ln" href="report.html#PR17" target="_blank" rel="noopener"><span class="tx"><span class="nm">Top 20 Root Causes & Provider Disputes</span><span class="meta"><span class="upd">Updated 1 Dec 2026</span><span class="frq">Refreshed monthly</span></span></span><svg class="ico ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a class="ln" href="report.html#PR09" target="_blank" rel="noopener"><span class="tx"><span class="nm">Root Cause & Leakage Analysis</span><span class="meta"><span class="upd">Updated 1 Oct 2026</span><span class="frq">Refreshed quarterly</span></span></span><svg class="ico ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a class="ln" href="report.html#PR19" target="_blank" rel="noopener"><span class="tx"><span class="nm">DRG Mix & Severity Trends</span><span class="meta"><span class="upd">Updated 1 Oct 2026</span><span class="frq">Refreshed quarterly</span></span></span><svg class="ico ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li></ul>
+</section><section class="tile">
+  <header><span class="bi"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.500"/><path d="M8 20h8M12 16v4M7 12l3-3 2 2 4-4"/></svg></span><div class="ht"><h2>Executive & strategy</h2></div></header>
+  <ul><li><a class="ln" href="report.html#PR12" target="_blank" rel="noopener"><span class="tx"><span class="nm">Executive Readout</span><span class="meta"><span class="upd">Updated 1 Oct 2026</span><span class="frq">Refreshed quarterly</span></span></span><svg class="ico ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a class="ln" href="report.html#PR10" target="_blank" rel="noopener"><span class="tx"><span class="nm">Opportunity Roadmap</span><span class="meta"><span class="upd">Updated 1 Oct 2026</span><span class="frq">Refreshed quarterly</span></span></span><svg class="ico ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a class="ln" href="report.html#PR11" target="_blank" rel="noopener"><span class="tx"><span class="nm">Emerging Risk & Trend Brief</span><span class="meta"><span class="upd">Updated 1 Oct 2026</span><span class="frq">Refreshed quarterly</span></span></span><svg class="ico ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a class="ln" href="report.html#PR15" target="_blank" rel="noopener"><span class="tx"><span class="nm">Peer & Industry Benchmarks</span><span class="meta"><span class="upd">Updated 1 Oct 2026</span><span class="frq">Refreshed quarterly</span></span></span><svg class="ico ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li></ul>
+</section><section class="tile">
+  <header><span class="bi"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><div class="ht"><h2>Billing & reconciliation</h2></div></header>
+  <ul><li><a class="ln" href="report.html#PR06" target="_blank" rel="noopener"><span class="tx"><span class="nm">Invoice Support File</span><span class="meta"><span class="upd">Updated 1 Dec 2026</span><span class="frq">Refreshed monthly</span></span></span><svg class="ico ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a class="ln" href="report.html#PR18" target="_blank" rel="noopener"><span class="tx"><span class="nm">Inventory for System Reconciliation</span><span class="meta"><span class="upd">Updated 1 Dec 2026</span><span class="frq">Refreshed monthly</span></span></span><svg class="ico ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li></ul>
+</section>
+</div>
+</main>
+<footer class="ftr"><span>© Copyright 2026 <a href="#">Cohere Health</a></span><span>Environment : UAT &nbsp; Version : 1.41.0</span></footer>
+</div></div>
+<div class="mscrim" id="mscrim" hidden></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt" hidden>
+  <form id="mform" novalidate>
+    <header><h2 id="mt">Request an ad hoc report</h2><button type="button" class="mx" data-close aria-label="Close"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div class="mbody">
+      <label for="mtxt">What kind of report do you need?</label>
+      <textarea id="mtxt" rows="6" placeholder="Describe the report, what you want to see and how often." required></textarea>
+      <p class="merr" id="merr" hidden>Tell us what kind of report you need before sending.</p>
+      <p class="mnote">This goes to the Cohere Health team.</p>
+    </div>
+    <footer><button type="button" class="b2" data-close>Cancel</button><button type="submit" class="b1">Send request</button></footer>
+  </form>
+  <div class="mdone" id="mdone" hidden>
+    <span class="ok"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span><h2>Request sent</h2><p>The Cohere Health team has your request and will get back to you.</p>
+    <footer><button type="button" class="b1" data-close>Done</button></footer>
+  </div>
+</div>
+<script>(function(){var m=document.getElementById('modal'),sc=document.getElementById('mscrim'),f=document.getElementById('mform'),t=document.getElementById('mtxt'),er=document.getElementById('merr'),dn=document.getElementById('mdone'),last;
+function open(e){e.preventDefault();last=document.activeElement;f.hidden=false;dn.hidden=true;er.hidden=true;t.value='';m.hidden=false;sc.hidden=false;t.focus()}
+function close(){m.hidden=true;sc.hidden=true;if(last&&last.focus)last.focus()}
+document.querySelectorAll('[data-adhoc]').forEach(function(a){a.addEventListener('click',open)});
+document.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',close)});
+sc.addEventListener('click',close);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden)close()});
+f.addEventListener('submit',function(e){e.preventDefault();if(!t.value.trim()){er.hidden=false;t.focus();return}f.hidden=true;dn.hidden=false;dn.querySelector('button').focus()});
+t.addEventListener('input',function(){er.hidden=true});
+})();</script>
+</body></html>
