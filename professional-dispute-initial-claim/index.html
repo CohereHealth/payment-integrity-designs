@@ -20,6 +20,10 @@
   .version-bar button:hover { color: #FFFFFF; background: #38455B; }
   .version-bar button[aria-selected="true"] { color: #FFFFFF; background: rgba(255,255,255,.12); }
   .version-bar button:focus-visible { outline: 2px solid #4FC3DC; outline-offset: 1px; }
+  .version-bar .sep { width: 1px; height: 14px; background: #4A5871; margin: 0 8px; }
+  .lvl-group { display: flex; gap: 2px; }
+  .version-bar .lbl { color: #8795AB; padding: 0 4px 0 2px; }
+  .version-bar[hidden], .version-bar .lvl[hidden], .version-bar .sep[hidden], .version-bar .lbl[hidden], .version-bar .lvl-group[hidden] { display: none; }
   iframe { position: absolute; top: 28px; left: 0; width: 100%; height: calc(100% - 28px); border: 0; }
 </style>
 </head>
@@ -27,22 +31,35 @@
 <nav class="version-bar" role="tablist" aria-label="Prototype version">
   <button role="tab" data-version="v1.html" aria-selected="false">V1</button>
   <button role="tab" data-version="v2.html" aria-selected="false">V2</button>
+  <span class="sep" aria-hidden="true"></span>
+  <span class="lbl" id="lvl-lbl">Auditor is working on</span>
+  <span class="lvl-group" role="tablist" aria-labelledby="lvl-lbl">
+    <button role="tab" class="lvl" data-level="v2-l1.html" aria-selected="false">Dispute level 1</button>
+    <button role="tab" class="lvl" data-level="v2-l2.html" aria-selected="false">Dispute level 2</button>
+  </span>
 </nav>
 <iframe id="frame" title="Prototype"></iframe>
 <script>
   (function () {
-    var tabs = document.querySelectorAll('[role="tab"]');
+    var tabs = document.querySelectorAll('[data-version]');
+    var lvls = document.querySelectorAll('[data-level]');
+    var extras = document.querySelectorAll('.sep, .lbl, .lvl-group');
     var frame = document.getElementById('frame');
-    function select(file) {
-      tabs.forEach(function (t) {
-        t.setAttribute('aria-selected', String(t.dataset.version === file));
-      });
-      frame.src = file;
+    var version = 'v2', level = 'v2-l2.html';
+    function render() {
+      var isV2 = version === 'v2';
+      tabs.forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.version === version + '.html')); });
+      lvls.forEach(function (b) { b.hidden = !isV2; b.setAttribute('aria-selected', String(b.dataset.level === level)); });
+      extras.forEach(function (e) { e.hidden = !isV2; });
+      frame.src = isV2 ? level : 'v1.html';
     }
     tabs.forEach(function (t) {
-      t.addEventListener('click', function () { select(t.dataset.version); });
+      t.addEventListener('click', function () { version = t.dataset.version.replace('.html', ''); render(); });
     });
-    select('v2.html');
+    lvls.forEach(function (b) {
+      b.addEventListener('click', function () { level = b.dataset.level; render(); });
+    });
+    render();
   })();
 </script>
 </body>
