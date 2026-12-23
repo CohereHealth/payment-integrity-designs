@@ -110,6 +110,7 @@ const page = `<!DOCTYPE html>
   input[type="search"] { width: 100%; max-width: 420px; padding: 10px 14px; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--hairline); border-radius: 8px; }
   input[type="search"]:focus-visible, .card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+  .card[hidden] { display: none; }
   .card { display: flex; flex-direction: column; gap: 8px; padding: 20px; color: inherit; text-decoration: none; background: var(--card); border: 1px solid var(--hairline); border-radius: 12px; transition: border-color .15s, transform .15s; }
   .card:hover { border-color: var(--royal); transform: translateY(-2px); }
   .card h2 { margin: 0; font: 700 18px/1.3 Figtree, system-ui, sans-serif; color: var(--royal); }
