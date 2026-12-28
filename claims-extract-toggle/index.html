@@ -58,6 +58,9 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .dd-list li[aria-selected="true"]{font-weight:600}
 .dd-list li .ico{width:16px;height:16px;color:var(--teal);visibility:hidden}
 .dd-list li[aria-selected="true"] .ico{visibility:visible}
+
+.snack{position:fixed;left:24px;bottom:24px;background:#323232;color:#fff;font-size:14px;padding:10px 16px;border-radius:4px;box-shadow:0 3px 5px -1px rgba(0,0,0,.2);opacity:0;transform:translateY(12px);transition:all .2s;pointer-events:none;z-index:80;max-width:560px}
+.snack.show{opacity:1;transform:none}
 </style></head>
 <body>
 
@@ -109,11 +112,15 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
   </header>
 </section>
 
+<div class="snack" id="snack" role="status"></div>
 <script>
 (function(){
+  var snackT;
+  function snack(msg){var s=document.getElementById('snack');s.textContent=msg;s.classList.add('show');clearTimeout(snackT);snackT=setTimeout(function(){s.classList.remove('show')},3200)}
+  function changed(y){snack('Now viewing the '+y+' claims extract')}
   // Option 1: segmented toggle
   var seg=document.getElementById('seg'), sb=[].slice.call(seg.querySelectorAll('button'));
-  function pick(b){sb.forEach(function(x){var on=x===b;x.setAttribute('aria-checked',on);x.tabIndex=on?0:-1});b.focus()}
+  function pick(b){var was=sb.some(function(x){return x===b&&x.getAttribute('aria-checked')==='true'});sb.forEach(function(x){var on=x===b;x.setAttribute('aria-checked',on);x.tabIndex=on?0:-1});b.focus();if(!was)changed(b.dataset.v)}
   sb.forEach(function(b,i){
     b.addEventListener('click',function(){pick(b)});
     b.addEventListener('keydown',function(e){
@@ -128,7 +135,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
   function open(){list.hidden=false;btn.setAttribute('aria-expanded','true');cur=Math.max(0,items.findIndex(function(i){return i.getAttribute('aria-selected')==='true'}));mark();list.focus()}
   function close(f){list.hidden=true;btn.setAttribute('aria-expanded','false');if(f)btn.focus()}
   function mark(){items.forEach(function(i,n){i.dataset.active=(n===cur)})}
-  function choose(i){items.forEach(function(x){x.setAttribute('aria-selected',x===i)});val.textContent=i.dataset.v;close(true)}
+  function choose(i){var was=i.getAttribute('aria-selected')==='true';items.forEach(function(x){x.setAttribute('aria-selected',x===i)});val.textContent=i.dataset.v;close(true);if(!was)changed(i.dataset.v)}
   btn.addEventListener('click',function(){list.hidden?open():close(true)});
   items.forEach(function(i,n){
     i.addEventListener('click',function(){choose(i)});
