@@ -68,13 +68,6 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .spin{width:40px;height:40px;border-radius:50%;border:4px solid var(--teal-soft);border-top-color:var(--teal);animation:sp .9s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
-.panel.dataview{place-items:start center;padding:24px 20px}
-.data{width:100%;max-width:1100px;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;text-align:left}
-.data table{width:100%;border-collapse:collapse}
-.data th{font-weight:600;font-size:13px;color:var(--teal-ink);padding:14px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
-.data td{padding:14px 16px;border-bottom:1px solid var(--line)}
-.data tr:last-child td{border-bottom:0}
-.data .n{text-align:right;font-variant-numeric:tabular-nums}
 .btn2{margin-top:8px;padding:8px 16px;border:1px solid var(--teal);border-radius:6px;color:var(--teal-ink);font-weight:600;font-size:14px;background:var(--surface)}
 .btn2:hover{background:var(--teal-soft)}
 
@@ -140,16 +133,10 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
   function snack(msg){var s=document.getElementById('snack');s.textContent=msg;s.classList.add('show');clearTimeout(snackT);snackT=setTimeout(function(){s.classList.remove('show')},3200)}
   function changed(y){snack('Now viewing the '+y+' claims extract')}
   var LOAD_MS=18000;
-  var ROWS={
-    '2026':[['Outpatient 3 Day Payment Rule','Postpay','Default/Unstructured','Medicare','$108,944.28'],['Professional MUE, single claim','Postpay','Primary/Inclusive','Medicare','$1,422.39'],['Professional MUE, multiple claims','Postpay','Primary/Inclusive','Medicare','$8,115.94'],['Outpatient bilateral surgery','Postpay','CPT code with covered diagnosis','Medicare','$96,798.87'],['Institutional full duplicate','Postpay','Default/Unstructured','Medicare','$461,897.64']],
-    '2025':[['Outpatient 3 Day Payment Rule','Postpay','Default/Unstructured','Medicare','$97,310.15'],['Professional MUE, single claim','Postpay','Primary/Inclusive','Medicare','$2,051.72'],['Professional MUE, multiple claims','Postpay','Primary/Inclusive','Medicare','$7,406.30'],['Outpatient bilateral surgery','Postpay','CPT code with covered diagnosis','Medicare','$88,214.09'],['Institutional full duplicate','Postpay','Default/Unstructured','Medicare','$502,663.41']]
-  };
   var DB='<svg class="ico big" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>';
   function makePanel(el,emptyYears){
     var timer,api={};
-    function data(y){el.className='panel dataview';
-      el.innerHTML='<div class="data"><table><thead><tr><th>Name</th><th>Type of data</th><th>Criteria structure</th><th>Line of business</th><th class="n">Total overpayment ($)</th></tr></thead><tbody>'+
-        ROWS[y].map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td class="n">'+r[4]+'</td></tr>'}).join('')+'</tbody></table></div>'}
+    function data(y){el.className='panel';el.innerHTML=''}
     function empty(y){el.className='panel';
       el.innerHTML='<div class="pn">'+DB+'<h2>No '+y+' claims data yet</h2><p>The '+y+' extract hasn’t been loaded for your organization. To request it, contact the Cohere Health data team and mention the '+y+' claims extract.</p><button type="button" class="btn2" id="back-'+el.id+'">Switch to 2026</button></div>';
       document.getElementById('back-'+el.id).addEventListener('click',function(){api.switchTo('2026')})}
