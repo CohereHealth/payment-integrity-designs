@@ -3102,20 +3102,25 @@ function updateSave() {
 }
 
 /* Inputs keep their value attribute in sync so a row snapshot stays accurate */
+// Row snapshots copy HTML attributes but don't retain event listeners.
+const wired = new WeakSet();
 function wireRows(root) {
   $$('input[type=text], input[type=number]', root).forEach(inp => {
-    if (inp.dataset.pvWired) return; inp.dataset.pvWired = '1';
+    if (wired.has(inp)) return;
+    wired.add(inp);
     inp.addEventListener('input', () => { inp.setAttribute('value', inp.value); updateSave(); });
     inp.addEventListener('focus', () => inp.closest('.MuiInputBase-root')?.classList.add('Mui-focused'));
     inp.addEventListener('blur', () => inp.closest('.MuiInputBase-root')?.classList.remove('Mui-focused'));
   });
   $$('[role=combobox].MuiSelect-select', root).forEach(c => {
-    if (c.dataset.pvWired) return; c.dataset.pvWired = '1';
+    if (wired.has(c)) return;
+    wired.add(c);
     c.addEventListener('click', e => { e.stopPropagation(); openMenu(c); });
     c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); openMenu(c); } });
   });
   $$('button.MuiIconButton-root', root).forEach(b => {
-    if (b.dataset.pvWired) return; b.dataset.pvWired = '1';
+    if (wired.has(b)) return;
+    wired.add(b);
     b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); snack("Adding modifiers isn't part of this prototype"); });
   });
 }
@@ -3178,9 +3183,8 @@ function onResult(c, v) {
 function blankRow() {
   const tr = rowTemplate.cloneNode(true);
   tr.classList.add('pv-newrow');
-  $$('input[type=text]', tr).forEach(i => { i.value = ''; i.setAttribute('value', ''); delete i.dataset.pvWired; });
-  const qty = tr.querySelector('input[type=number]'); if (qty) { qty.value = ''; qty.setAttribute('value', ''); qty.disabled = true; delete qty.dataset.pvWired; }
-  $$('[data-pv-wired]', tr).forEach(e => e.removeAttribute('data-pv-wired'));
+  $$('input[type=text]', tr).forEach(i => { i.value = ''; i.setAttribute('value', ''); });
+  const qty = tr.querySelector('input[type=number]'); if (qty) { qty.value = ''; qty.setAttribute('value', ''); qty.disabled = true; }
   const tds = [...tr.children];
   const dateCells = tds.filter(td => /\d{2}\/\d{2}\/\d{4}/.test(td.textContent.trim()) && !td.querySelector('input'));
   dateCells.forEach(td => {
