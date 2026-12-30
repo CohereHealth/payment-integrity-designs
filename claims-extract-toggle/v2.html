@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claims extract</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Comfortaa:wght@500&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{
+  --bg:#f7f9fb; --surface:#ffffff; --line:#e3e8ee; --line-strong:#cfd7e0;
+  --fg:#212936; --muted:#6f7580;
+  --teal:#039ec3; --teal-ink:#027a97; --teal-soft:#e6f6fa;
+  --pink:#d8336a;
+  --font:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 var(--font);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:6px}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.opt{margin-bottom:56px}
+.tag{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:20px 28px 10px}
+.tag span{text-transform:none;letter-spacing:0;font-family:var(--font);font-size:13px;margin-left:8px}
+
+.hdr{height:64px;background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.hl{display:flex;align-items:center;gap:16px}
+.menu{color:var(--fg);display:grid;place-items:center;width:32px;height:32px}
+.logo{display:flex;flex-direction:column;align-items:center;line-height:1}
+.logo b{font:500 28px/1 'Comfortaa',var(--font);letter-spacing:-.5px;color:var(--teal)}
+.logo b span{color:var(--pink)}
+.logo small{font:600 9.5px var(--font);letter-spacing:.34em;color:var(--muted);margin-top:3px;padding-left:.34em}
+.hr{display:flex;align-items:center;gap:28px}
+.sup{display:flex;align-items:center;gap:6px;font-size:14px}
+.sup .ico{width:16px;height:16px;color:var(--teal)}
+.av{width:40px;height:40px;border-radius:50%;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-weight:600;font-size:15px}
+
+.ext{display:flex;align-items:center;gap:10px}
+.ext .lbl{font-size:12px;color:var(--muted)}
+
+.dd{position:relative}
+.dd-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:104px;padding:6px 10px 6px 14px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);font-size:14px;line-height:20px}
+.dd-btn:hover{border-color:var(--teal)}
+.dd-btn[aria-expanded="true"]{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+.dd-btn .ico{width:16px;height:16px;color:var(--teal);transition:transform .12s}
+.dd-btn[aria-expanded="true"] .ico{transform:rotate(180deg)}
+.dd-list{position:absolute;right:0;top:calc(100% + 6px);min-width:100%;margin:0;padding:4px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(33,41,54,.14);z-index:10}
+.dd-list.capped{max-height:210px;overflow-y:auto;overscroll-behavior:contain}
+.dd-list[hidden]{display:none}
+.dd-list li{display:flex;align-items:center;justify-content:space-between;gap:16px;height:36px;padding:8px 10px;border-radius:6px;cursor:pointer;font-size:14px;white-space:nowrap}
+.dd-list li:hover,.dd-list li[data-active="true"]{background:var(--teal-soft)}
+.dd-list li[aria-selected="true"]{font-weight:600}
+.dd-list li .ico{width:16px;height:16px;color:var(--teal);visibility:hidden}
+.dd-list li[aria-selected="true"] .ico{visibility:visible}
+
+.panel{min-height:320px;display:grid;place-items:center;padding:32px 20px;text-align:center}
+.pn{max-width:440px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.pn h2{margin:0;font-size:18px;font-weight:600}
+.pn p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.pn .big{width:44px;height:44px;color:var(--muted);stroke-width:1.5}
+.spin{width:40px;height:40px;border-radius:50%;border:4px solid var(--teal-soft);border-top-color:var(--teal);animation:sp .9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+.btn2{margin-top:8px;padding:8px 16px;border:1px solid var(--teal);border-radius:6px;color:var(--teal-ink);font-weight:600;font-size:14px;background:var(--surface)}
+.btn2:hover{background:var(--teal-soft)}
+
+.snack{position:fixed;left:24px;bottom:24px;background:#323232;color:#fff;font-size:14px;padding:10px 16px;border-radius:4px;box-shadow:0 3px 5px -1px rgba(0,0,0,.2);opacity:0;transform:translateY(12px);transition:all .2s;pointer-events:none;z-index:80;max-width:560px}
+.snack.show{opacity:1;transform:none}
+</style></head>
+<body>
+
+<section class="opt" aria-label="Scenario 1">
+  <div class="tag">Scenario 1 <span>Two years</span></div>
+  <header class="hdr">
+    <div class="hl">
+      <span class="menu" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
+      <a class="logo" href="#" aria-label="Cohere Surface home"><b>co<span>here</span></b><small>SURFACE</small></a>
+    </div>
+    <div class="hr">
+      <div class="ext">
+        <span class="lbl" id="dd-lbl-1">Claims extract</span>
+        <div class="dd" id="dd-1">
+          <button type="button" class="dd-btn" id="dd-btn-1" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="dd-lbl-1 dd-val-1">
+            <span id="dd-val-1">2025</span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <ul class="dd-list" id="dd-list-1" role="listbox" aria-labelledby="dd-lbl-1" tabindex="-1" hidden></ul>
+        </div>
+      </div>
+      <span class="sup">Support <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+      <span class="av" aria-label="Signed in as AM">AM</span>
+    </div>
+  </header>
+  <main class="panel" id="panel-1" aria-live="polite"></main>
+</section>
+
+<section class="opt" aria-label="Scenario 2">
+  <div class="tag">Scenario 2 <span>Height-capped list: 5 years show, the rest scroll</span></div>
+  <header class="hdr">
+    <div class="hl">
+      <span class="menu" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
+      <a class="logo" href="#" aria-label="Cohere Surface home"><b>co<span>here</span></b><small>SURFACE</small></a>
+    </div>
+    <div class="hr">
+      <div class="ext">
+        <span class="lbl" id="dd-lbl-2">Claims extract</span>
+        <div class="dd" id="dd-2">
+          <button type="button" class="dd-btn" id="dd-btn-2" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="dd-lbl-2 dd-val-2">
+            <span id="dd-val-2">2026</span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <ul class="dd-list capped" id="dd-list-2" role="listbox" aria-labelledby="dd-lbl-2" tabindex="-1" hidden></ul>
+        </div>
+      </div>
+      <span class="sup">Support <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+      <span class="av" aria-label="Signed in as AM">AM</span>
+    </div>
+  </header>
+  <main class="panel" id="panel-2" aria-live="polite"></main>
+</section>
+
+<div class="snack" id="snack" role="status"></div>
+<script>
+(function(){
+  var CHECK='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
+  var CHEV='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  var snackT;
+  function snack(msg){var s=document.getElementById('snack');s.textContent=msg;s.classList.add('show');clearTimeout(snackT);snackT=setTimeout(function(){s.classList.remove('show')},3200)}
+  function changed(y){snack('Now viewing the '+y+' claims extract')}
+  var LOAD_MS=18000;
+  var DB='<svg class="ico big" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>';
+  function makePanel(el,emptyYears){
+    var timer,api={};
+    function data(){el.className='panel';el.innerHTML=''}
+    function empty(y){el.className='panel';
+      el.innerHTML='<div class="pn">'+DB+'<h2>No '+y+' claims data yet</h2><p>The '+y+' extract hasn’t been loaded for your organization. To request it, contact the Cohere Health data team and mention the '+y+' claims extract.</p><button type="button" class="btn2" id="back-'+el.id+'">Switch to 2026</button></div>';
+      document.getElementById('back-'+el.id).addEventListener('click',function(){api.switchTo('2026')})}
+    api.show=function(y){emptyYears[y]?empty(y):data(y)};
+    api.change=function(y){
+      clearTimeout(timer);
+      if(emptyYears[y]){el.setAttribute('aria-busy','false');empty(y);changed(y);return}
+      el.className='panel';el.setAttribute('aria-busy','true');
+      el.innerHTML='<div class="pn" role="status"><div class="spin" aria-hidden="true"></div><h2>Loading the '+y+' claims extract</h2><p>This can take 15 to 20 seconds. You can keep this page open.</p></div>';
+      timer=setTimeout(function(){el.setAttribute('aria-busy','false');data(y);changed(y)},LOAD_MS)};
+    return api;
+  }
+  function dropdown(n,years,selected,emptyYears){
+    var panel=makePanel(document.getElementById('panel-'+n),emptyYears);
+    var btn=document.getElementById('dd-btn-'+n), list=document.getElementById('dd-list-'+n),
+        val=document.getElementById('dd-val-'+n), wrap=document.getElementById('dd-'+n), cur=0;
+    list.innerHTML=years.map(function(y){return '<li role="option" data-v="'+y+'" aria-selected="'+(y===selected)+'">'+y+CHECK+'</li>'}).join('');
+    var items=[].slice.call(list.querySelectorAll('li'));
+    function mark(){items.forEach(function(i,k){i.dataset.active=(k===cur)});if(items[cur])items[cur].scrollIntoView({block:'nearest'})}
+    function open(){list.hidden=false;btn.setAttribute('aria-expanded','true');cur=Math.max(0,items.findIndex(function(i){return i.getAttribute('aria-selected')==='true'}));mark();list.focus()}
+    function close(f){list.hidden=true;btn.setAttribute('aria-expanded','false');if(f)btn.focus()}
+    function choose(i){var was=i.getAttribute('aria-selected')==='true';items.forEach(function(x){x.setAttribute('aria-selected',x===i)});val.textContent=i.dataset.v;close(true);if(!was)panel.change(i.dataset.v)}
+    panel.switchTo=function(v){choose(items.filter(function(x){return x.dataset.v===v})[0])};
+    panel.show(selected);
+    val.textContent=selected;
+    btn.addEventListener('click',function(){list.hidden?open():close(true)});
+    items.forEach(function(i,k){
+      i.addEventListener('click',function(){choose(i)});
+      i.addEventListener('mouseenter',function(){cur=k;mark()});
+    });
+    list.addEventListener('keydown',function(e){
+      if(e.key==='ArrowDown'){e.preventDefault();cur=(cur+1)%items.length;mark()}
+      else if(e.key==='ArrowUp'){e.preventDefault();cur=(cur-1+items.length)%items.length;mark()}
+      else if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(items[cur])}
+      else if(e.key==='Escape'||e.key==='Tab'){close(true)}
+    });
+    document.addEventListener('click',function(e){if(!list.hidden&&!wrap.contains(e.target))close(false)});
+  }
+  dropdown(1,['2026','2025'],'2025',{'2025':true});
+  dropdown(2,['2026','2025','2024','2023','2022','2021','2020'],'2026',{});
+})();
+</script>
+</body></html>
